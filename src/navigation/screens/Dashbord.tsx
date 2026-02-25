@@ -22,60 +22,45 @@ export default function Dashboard() {
   const [weatherData, setWeatherData] = useState<any>(null);
 
   useEffect(() => {
-    const fetchWeather = async () => {
-      try {
-        // 1️⃣ Demande permission
-        const { status } = await Location.requestForegroundPermissionsAsync();
+  const loadData = async () => {
+    try {
+      setLoading(true);
 
-        if (status !== 'granted') {
-          setError('Permission de localisation refusée');
-          return;
-        }
+      const { status } =
+        await Location.requestForegroundPermissionsAsync();
 
-        // 2️⃣ Récupération position
-        const location = await Location.getCurrentPositionAsync({});
-        const { latitude, longitude } = location.coords;
-
-        console.log('Position:', latitude, longitude);
-
-        // 3️⃣ Appel API avec coords
-        const response = await fetch(
-          `${API_URL}/weather?lat=${latitude}&lon=${longitude}`
-        );
-
-        if (!response.ok) {
-          throw new Error('Erreur météo');
-        }
-
-        const data = await response.json();
-        setWeatherData(data);
-      } catch (err) {
-        console.error('Erreur météo:', err);
-        setError('Impossible de récupérer la météo');
+      if (status !== 'granted') {
+        setError('Permission de localisation refusée');
+        return;
       }
-    };
 
-    const fetchTabs = async () => {
-      try {
-        const response = await fetch(`${API_URL}/dashboard`);
+      const location = await Location.getCurrentPositionAsync({});
+      const { latitude, longitude } = location.coords;
 
-        if (!response.ok) {
-          throw new Error('Erreur serveur');
-        }
+      const [tabsRes, weatherRes] = await Promise.all([
+        fetch(`${API_URL}/dashboard`),
+        fetch(`${API_URL}/weather?lat=${latitude}&lon=${longitude}`),
+      ]);
 
-        const data = await response.json();
-        setTabs(data);
-      } catch (err) {
-        console.error('Error fetching tabs:', err);
-        setError('Impossible de charger les onglets');
-      } finally {
-        setLoading(false);
+      if (!tabsRes.ok || !weatherRes.ok) {
+        throw new Error('Erreur serveur');
       }
-    };
 
-    fetchTabs();
-    fetchWeather();
-  }, []);
+      const tabsData = await tabsRes.json();
+      const weatherData = await weatherRes.json();
+
+      setTabs(tabsData);
+      setWeatherData(weatherData);
+    } catch (err) {
+      console.error(err);
+      setError('Impossible de charger les données');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  loadData();
+}, []);
 
   const renderRows = () => {
     const rows = [];
@@ -124,9 +109,9 @@ export default function Dashboard() {
       <ScrollView>
         <Header
           city={weatherData?.city || 'Votre position'}
-          tempMin={weatherData?.tempMin || 0}
-          tempMax={weatherData?.tempMax || 0}
           tempCurrent={weatherData?.tempCurrent || 0}
+          humidity={weatherData?.humidity || 0}
+          description={weatherData?.description}
         />
 
         <FixedSection title="Tableau de bord">

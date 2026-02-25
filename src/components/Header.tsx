@@ -3,32 +3,40 @@ import { colors } from '../theme/colors';
 
 type Props = {
   city: string;
-  tempMin: number;
-  tempMax: number;
   tempCurrent: number;
+  humidity: number;
+  description?: string;
+
 };
 
 export default function Header({
   city,
-  tempMin,
-  tempMax,
   tempCurrent,
+  humidity,
+  description,
 }: Props) {
   return (
     <View style={styles.container}>
       <View>
         <Text style={styles.city}>{city}</Text>
+        {/* <Text style={styles.range}>
+          Min: {Math.round(tempMin)}°C / Max: {Math.round(tempMax)}°C
+        </Text> */}
         <Text style={styles.range}>
-          Min: {tempMin}°C / Max: {tempMax}°C
+          Humidité: {Math.round(humidity)}%
+        </Text>
+        <Text style={styles.range}>
+          Description: {description ? description.charAt(0).toUpperCase() + description.slice(1) : ''}
         </Text>
       </View>
 
       <View style={styles.circle}>
-        <Text style={styles.current}>{tempCurrent}°C</Text>
+        <Text style={styles.current}>{Math.round(tempCurrent)}°C</Text>
       </View>
     </View>
   );
 }
+
 
 const styles = StyleSheet.create({
   container: {
