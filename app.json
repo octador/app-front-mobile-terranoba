@@ -10,7 +10,12 @@
     "scheme": "frontmobileterranoba",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.frontmobileterranoba"
+      "bundleIdentifier": "com.frontmobileterranoba",
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": true
+        }
+      }
     },
     "android": {
       "adaptiveIcon": {
